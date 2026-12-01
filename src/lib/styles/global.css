@@ -72,6 +72,11 @@
 	--glass-90: color-mix(in srgb, var(--surface) 90%, transparent);
 	--glass-95: color-mix(in srgb, var(--surface) 95%, transparent);
 
+	/* the map's notice, shown when 3D can't run */
+	--notice-ink: #8a4a0c;
+	--notice-bg: #fff8f0;
+	--notice-border: var(--work-accent);
+
 	/* type */
 	--sans: 'Instrument Sans', system-ui, sans-serif;
 	--mono: 'Geist Mono', ui-monospace, monospace;
@@ -139,6 +144,7 @@
 	--tap-size: 44px;
 	--tap-size-lg: 48px;
 	--control-height: 40px;
+	--control-height-sm: 36px;
 	--chip-height: 26px;
 	--dot-size: 6px;
 	--swatch-size: 14px;

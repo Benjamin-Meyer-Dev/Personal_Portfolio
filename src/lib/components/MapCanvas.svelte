@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { projectList } from '#lib/data/index.ts';
+	import MapOverlay from '#lib/components/MapOverlay.svelte';
 	import SelectionPanel from '#lib/components/SelectionPanel.svelte';
 	import { MapController } from '#lib/engine/MapController.ts';
 	import { MapScene } from '#lib/engine/MapScene.ts';
@@ -7,10 +8,22 @@
 	import { connectMap, mapState, selectCity } from '#lib/state/map.svelte.ts';
 
 	let canvas: HTMLCanvasElement;
-	let ready = $state(false);
 
 	$effect(() => {
-		const map = new MapScene(canvas, { onReady: () => (ready = true) });
+		let map: MapScene;
+
+		try {
+			map = new MapScene(canvas, { onReady: () => (mapState.ready = true) });
+		} catch {
+			mapState.failure = 'no-webgl';
+			return;
+		}
+
+		canvas.addEventListener('webglcontextlost', (event) => {
+			event.preventDefault();
+			mapState.failure = 'lost';
+		});
+
 		const frame = { top: 84, bottom: 108, side: 24 };
 		const world = buildWorld(map, projectList(), { fitTop: frame.top });
 
@@ -49,6 +62,7 @@
 
 		return () => {
 			connectMap(null);
+			mapState.ready = false;
 			map.dispose();
 		};
 	});
@@ -56,15 +70,14 @@
 
 <canvas
 	bind:this={canvas}
-	class:ready
-	aria-label="A 3D model of my projects, set out as islands in a lake."
+	class:ready={mapState.ready}
+	aria-label="A white architectural model of all my projects, set in a lake.  Each type of project is an island, each
+				city has a placard with its name, and an elevated transit line, one colour per skill, links every city
+				back to the capital in the middle."
 ></canvas>
 
+<MapOverlay />
 <SelectionPanel />
-
-{#if mapState.hint}
-	<p class="hover-text">{mapState.hint}</p>
-{/if}
 
 <style>
 	canvas {
@@ -80,19 +93,5 @@
 
 	canvas.ready {
 		opacity: 1;
-	}
-
-	.hover-text {
-		position: absolute;
-		left: 50%;
-		bottom: var(--space-24);
-		transform: translateX(-50%);
-		margin: 0;
-		padding: var(--space-8) var(--space-14);
-		border-radius: var(--radius-pill);
-		background: var(--glass-90);
-		font-family: var(--mono);
-		font-size: var(--text-xs);
-		pointer-events: none;
 	}
 </style>

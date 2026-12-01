@@ -3,6 +3,7 @@ import type { MapController } from '#lib/engine/MapController.ts';
 
 export const mapState = $state({
 	ready: false,
+	failure: null as 'no-webgl' | 'lost' | null,
 	selected: null as string | null,
 	hint: null as string | null
 });
